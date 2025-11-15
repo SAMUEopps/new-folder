@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Records Management | Malex Chemical Supplies</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-blue: #1e88e5;
+            --dark-blue: #1565c0;
+            --light-blue: #e3f2fd;
+            --white: #ffffff;
+            --gray-light: #f5f5f5;
+            --gray-medium: #e0e0e0;
+            --gray-dark: #424242;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --error: #f44336;
+            --invoice: #4caf50;
+            --delivery: #2196f3;
+            --quotation: #ff9800;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--light-blue);
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background-color: var(--white);
+            height: 100vh;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+            padding: 20px 0;
+            position: fixed;
+            overflow-y: auto;
+        }
+        
+        .logo {
+            text-align: center;
+            padding: 20px;
+            color: var(--primary-blue);
+            font-weight: bold;
+            font-size: 24px;
+            border-bottom: 1px solid var(--gray-medium);
+            margin-bottom: 20px;
+        }
+        
+        .nav-menu {
+            list-style: none;
+        }
+        
+        .nav-item {
+            margin-bottom: 5px;
+        }
+        
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: var(--gray-dark);
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background-color: var(--light-blue);
+            color: var(--primary-blue);
+            border-right: 3px solid var(--primary-blue);
+        }
+        
+        .nav-link i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 20px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--gray-medium);
+        }
+        
+        .page-title {
+            color: var(--dark-blue);
+            font-size: 24px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary-blue);
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        
+        .page-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-blue);
+            color: var(--white);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--dark-blue);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--primary-blue);
+            color: var(--primary-blue);
+        }
+        
+        .btn-outline:hover {
+            background-color: var(--light-blue);
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            color: var(--white);
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+            color: var(--white);
+        }
+        
+        .btn-danger {
+            background-color: var(--error);
+            color: var(--white);
+        }
+        
+        .insights-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .insight-card {
+            background-color: var(--white);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .insight-card.invoice {
+            border-top: 4px solid var(--invoice);
+        }
+        
+        .insight-card.delivery {
+            border-top: 4px solid var(--delivery);
+        }
+        
+        .insight-card.quotation {
+            border-top: 4px solid var(--quotation);
+        }
+        
+        .insight-card.total {
+            border-top: 4px solid var(--primary-blue);
+        }
+        
+        .insight-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .insight-label {
+            color: var(--gray-dark);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .insight-change {
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        
+        .positive {
+            color: var(--success);
+        }
+        
+        .negative {
+            color: var(--error);
+        }
+        
+        .records-section {
+            background-color: var(--white);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            color: var(--dark-blue);
+        }
+        
+        .filters {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .filter-select, .search-input {
+            padding: 8px 12px;
+            border-radius: 4px;
+            border: 1px solid var(--gray-medium);
+        }
+        
+        .search-input {
+            width: 250px;
+        }
+        
+        .records-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .records-table th {
+            text-align: left;
+            padding: 12px 15px;
+            border-bottom: 2px solid var(--gray-medium);
+            color: var(--gray-dark);
+            font-weight: 600;
+        }
+        
+        .records-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--gray-medium);
+        }
+        
+        .type-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .type-invoice {
+            background-color: rgba(76, 175, 80, 0.1);
+            color: var(--invoice);
+        }
+        
+        .type-delivery {
+            background-color: rgba(33, 150, 243, 0.1);
+            color: var(--delivery);
+        }
+        
+        .type-quotation {
+            background-color: rgba(255, 152, 0, 0.1);
+            color: var(--quotation);
+        }
+        
+        .amount {
+            font-weight: 600;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .action-btn {
+            padding: 5px 8px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .action-edit {
+            background-color: rgba(33, 150, 243, 0.1);
+            color: var(--delivery);
+        }
+        
+        .action-delete {
+            background-color: rgba(244, 67, 54, 0.1);
+            color: var(--error);
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+        }
+        
+        .pagination-info {
+            color: var(--gray-dark);
+            font-size: 14px;
+        }
+        
+        .pagination-controls {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .pagination-btn {
+            padding: 8px 12px;
+            border: 1px solid var(--gray-medium);
+            background-color: var(--white);
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .pagination-btn.active {
+            background-color: var(--primary-blue);
+            color: var(--white);
+            border-color: var(--primary-blue);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background-color: var(--white);
+            border-radius: 8px;
+            width: 600px;
+            max-width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--gray-medium);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 18px;
+            color: var(--dark-blue);
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--gray-dark);
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: var(--gray-dark);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--gray-medium);
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid var(--gray-medium);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray-dark);
+        }
+        
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            color: var(--gray-medium);
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="logo">Malex Chemical Supplies</div>
+        <ul class="nav-menu">
+            <li class="nav-item"><a href="dashboard.html" class="nav-link active"><i class="fas fa-chart-bar"></i> Dashboard</a></li>
+            <li class="nav-item"><a href="records.html" class="nav-link"><i class="fas fa-archive"></i> Records</a></li>
+            <!--<li class="nav-item"><a href="products.html" class="nav-link"><i class="fas fa-flask"></i> Products</a></li>
+            <li class="nav-item"><a href="inventory.html" class="nav-link"><i class="fas fa-boxes"></i> Inventory</a></li>
+            <li class="nav-item"><a href="suppliers.html" class="nav-link"><i class="fas fa-industry"></i> Suppliers</a></li>
+            <li class="nav-item"><a href="clients.html" class="nav-link"><i class="fas fa-school"></i> Clients / Schools</a></li>
+            <li class="nav-item"><a href="orders.html" class="nav-link"><i class="fas fa-clipboard-list"></i> Orders</a></li>
+            <li class="nav-item"><a href="deliveries.html" class="nav-link"><i class="fas fa-truck"></i> Deliveries</a></li> -->
+            <li class="nav-item"><a href="invoices.html" class="nav-link"><i class="fas fa-file-invoice-dollar"></i> Invoices & Payments</a></li>
+            <li class="nav-item"><a href="accounting.html" class="nav-link"><i class="fas fa-chart-line"></i> Accounting</a></li>
+            <!--<li class="nav-item"><a href="reports.html" class="nav-link"><i class="fas fa-chart-pie"></i> Reports</a></li>
+            <li class="nav-item"><a href="compliance.html" class="nav-link"><i class="fas fa-exclamation-triangle"></i> Compliance & Safety</a></li>
+            <li class="nav-item"><a href="users.html" class="nav-link"><i class="fas fa-users"></i> User Management</a></li>
+            <li class="nav-item"><a href="notifications.html" class="nav-link"><i class="fas fa-bell"></i> Notifications</a></li>
+            <li class="nav-item"><a href="settings.html" class="nav-link"><i class="fas fa-cog"></i> Settings</a></li>
+            <li class="nav-item"><a href="profile.html" class="nav-link"><i class="fas fa-user"></i> Profile</a></li>-->
+            <li class="nav-item"><a href="login.html" class="nav-link"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="header">
+            <h1 class="page-title">Records Management</h1>
+            <div class="user-info">
+                <div class="user-avatar">JD</div>
+                <div>
+                    <div>John Doe</div>
+                    <div style="font-size: 12px; color: var(--gray-dark);">Sales Manager</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="page-actions">
+            <div class="filters">
+                <button class="btn btn-primary" id="addRecordBtn">
+                    <i class="fas fa-plus"></i> Add Record
+                </button>
+                <button class="btn btn-outline">
+                    <i class="fas fa-file-export"></i> Export
+                </button>
+            </div>
+            <div class="filters">
+                <select class="filter-select" id="typeFilter">
+                    <option value="all">All Types</option>
+                    <option value="invoice">Invoice</option>
+                    <option value="delivery">Delivery</option>
+                    <option value="quotation">Quotation</option>
+                </select>
+                <input type="text" class="search-input" id="searchInput" placeholder="Search records...">
+            </div>
+        </div>
+        
+        <!-- Insights Cards -->
+        <div class="insights-cards">
+            <div class="insight-card invoice">
+                <div class="insight-label">
+                    <i class="fas fa-file-invoice-dollar"></i> Invoices
+                </div>
+                <div class="insight-value">$84,250</div>
+                <div class="insight-change positive">
+                    <i class="fas fa-arrow-up"></i> 15.2% from last month
+                </div>
+            </div>
+            <div class="insight-card delivery">
+                <div class="insight-label">
+                    <i class="fas fa-truck"></i> Deliveries
+                </div>
+                <div class="insight-value">142</div>
+                <div class="insight-change positive">
+                    <i class="fas fa-arrow-up"></i> 8.7% from last month
+                </div>
+            </div>
+            <div class="insight-card quotation">
+                <div class="insight-label">
+                    <i class="fas fa-file-contract"></i> Quotations
+                </div>
+                <div class="insight-value">$126,800</div>
+                <div class="insight-change positive">
+                    <i class="fas fa-arrow-up"></i> 22.4% from last month
+                </div>
+            </div>
+            <div class="insight-card total">
+                <div class="insight-label">
+                    <i class="fas fa-chart-line"></i> Total Value
+                </div>
+                <div class="insight-value">$211,050</div>
+                <div class="insight-change positive">
+                    <i class="fas fa-arrow-up"></i> 18.5% from last month
+                </div>
+            </div>
+        </div>
+        
+        <!-- Records Section -->
+        <div class="records-section">
+            <div class="section-header">
+                <h3 class="section-title">All Records</h3>
+                <div class="filters">
+                    <input type="date" class="filter-select" id="dateFilter">
+                    <select class="filter-select" id="customerFilter">
+                        <option value="all">All Customers</option>
+                        <option value="Greenwood High">Greenwood High</option>
+                        <option value="Central Academy">Central Academy</option>
+                        <option value="Northside Secondary">Northside Secondary</option>
+                        <option value="Westwood School">Westwood School</option>
+                    </select>
+                </div>
+            </div>
+            
+            <table class="records-table">
+                <thead>
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>Customer</th>
+                        <th>Type</th>
+                        <th>Document No.</th>
+                        <th>Amount</th>
+                        <th>Facilitator</th>
+                        <th>Created By</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="recordsTableBody">
+                    <!-- Records will be populated by JavaScript -->
+                </tbody>
+            </table>
+            
+            <div class="pagination">
+                <div class="pagination-info">Showing 1-10 of 142 records</div>
+                <div class="pagination-controls">
+                    <button class="pagination-btn active">1</button>
+                    <button class="pagination-btn">2</button>
+                    <button class="pagination-btn">3</button>
+                    <button class="pagination-btn">Next</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Record Modal -->
+    <div class="modal" id="recordModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Add New Record</h3>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="recordForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Record Type</label>
+                            <select class="form-control" id="recordType" required>
+                                <option value="">Select Type</option>
+                                <option value="invoice">Invoice</option>
+                                <option value="delivery">Delivery</option>
+                                <option value="quotation">Quotation</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Document No.</label>
+                            <input type="text" class="form-control" id="documentNo" placeholder="e.g. INV-001" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Date</label>
+                            <input type="date" class="form-control" id="recordDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Time</label>
+                            <input type="time" class="form-control" id="recordTime" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Customer</label>
+                        <select class="form-control" id="recordCustomer" required>
+                            <option value="">Select Customer</option>
+                            <option value="Greenwood High">Greenwood High</option>
+                            <option value="Central Academy">Central Academy</option>
+                            <option value="Northside Secondary">Northside Secondary</option>
+                            <option value="Westwood School">Westwood School</option>
+                            <option value="Eastside College">Eastside College</option>
+                            <option value="Riverside Academy">Riverside Academy</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-row" id="amountField">
+                        <div class="form-group">
+                            <label class="form-label">Amount ($)</label>
+                            <input type="number" class="form-control" id="recordAmount" placeholder="0.00" step="0.01">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Facilitator</label>
+                            <select class="form-control" id="recordFacilitator" required>
+                                <option value="">Select Facilitator</option>
+                                <option value="John Doe">John Doe</option>
+                                <option value="Sarah Johnson">Sarah Johnson</option>
+                                <option value="Michael Brown">Michael Brown</option>
+                                <option value="Emily Davis">Emily Davis</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Created By</label>
+                            <input type="text" class="form-control" id="recordCreatedBy" placeholder="Enter name" required>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelRecord">Cancel</button>
+                <button class="btn btn-primary" id="saveRecord">Save Record</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample records data
+        const records = [
+            { id: 1, date: '2023-10-15', time: '14:30', customer: 'Greenwood High', type: 'invoice', documentNo: 'INV-23001', amount: 2450, facilitator: 'Sarah Johnson', createdBy: 'John Doe' },
+            { id: 2, date: '2023-10-14', time: '10:15', customer: 'Central Academy', type: 'delivery', documentNo: 'DEL-23045', amount: null, facilitator: 'Michael Brown', createdBy: 'Sarah Johnson' },
+            { id: 3, date: '2023-10-13', time: '16:45', customer: 'Northside Secondary', type: 'quotation', documentNo: 'QUO-23089', amount: 3820, facilitator: 'Emily Davis', createdBy: 'Michael Brown' },
+            { id: 4, date: '2023-10-12', time: '09:20', customer: 'Westwood School', type: 'invoice', documentNo: 'INV-23002', amount: 1560, facilitator: 'John Doe', createdBy: 'Emily Davis' },
+            { id: 5, date: '2023-10-11', time: '11:30', customer: 'Greenwood High', type: 'delivery', documentNo: 'DEL-23046', amount: null, facilitator: 'Sarah Johnson', createdBy: 'John Doe' },
+            { id: 6, date: '2023-10-10', time: '15:10', customer: 'Central Academy', type: 'quotation', documentNo: 'QUO-23090', amount: 5200, facilitator: 'Michael Brown', createdBy: 'Sarah Johnson' },
+            { id: 7, date: '2023-10-09', time: '13:25', customer: 'Eastside College', type: 'invoice', documentNo: 'INV-23003', amount: 3100, facilitator: 'Emily Davis', createdBy: 'Michael Brown' },
+            { id: 8, date: '2023-10-08', time: '08:45', customer: 'Riverside Academy', type: 'delivery', documentNo: 'DEL-23047', amount: null, facilitator: 'John Doe', createdBy: 'Emily Davis' },
+            { id: 9, date: '2023-10-07', time: '14:50', customer: 'Northside Secondary', type: 'quotation', documentNo: 'QUO-23091', amount: 2750, facilitator: 'Sarah Johnson', createdBy: 'John Doe' },
+            { id: 10, date: '2023-10-06', time: '12:15', customer: 'Westwood School', type: 'invoice', documentNo: 'INV-23004', amount: 1890, facilitator: 'Michael Brown', createdBy: 'Sarah Johnson' }
+        ];
+
+        // DOM Elements
+        const recordsTableBody = document.getElementById('recordsTableBody');
+        const recordModal = document.getElementById('recordModal');
+        const addRecordBtn = document.getElementById('addRecordBtn');
+        const closeModal = document.getElementById('closeModal');
+        const cancelRecord = document.getElementById('cancelRecord');
+        const saveRecord = document.getElementById('saveRecord');
+        const recordForm = document.getElementById('recordForm');
+        const typeFilter = document.getElementById('typeFilter');
+        const searchInput = document.getElementById('searchInput');
+        const dateFilter = document.getElementById('dateFilter');
+        const customerFilter = document.getElementById('customerFilter');
+        const recordType = document.getElementById('recordType');
+        const amountField = document.getElementById('amountField');
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            renderRecords(records);
+            setupEventListeners();
+        });
+
+        // Render records table
+        function renderRecords(recordsToRender) {
+            recordsTableBody.innerHTML = '';
+            
+            if (recordsToRender.length === 0) {
+                recordsTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="8">
+                            <div class="empty-state">
+                                <i class="fas fa-inbox"></i>
+                                <h3>No records found</h3>
+                                <p>Try adjusting your filters or add a new record</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            recordsToRender.forEach(record => {
+                const row = document.createElement('tr');
+                
+                // Format date
+                const date = new Date(record.date);
+                const formattedDate = date.toLocaleDateString('en-US', { 
+                    year: 'numeric', 
+                    month: 'short', 
+                    day: 'numeric' 
+                });
+                
+                // Format time
+                const time = record.time;
+                
+                // Format amount
+                const formattedAmount = record.amount 
+                    ? `$${record.amount.toLocaleString()}` 
+                    : '-';
+                
+                row.innerHTML = `
+                    <td>${formattedDate} ${time}</td>
+                    <td>${record.customer}</td>
+                    <td><span class="type-badge type-${record.type}">${record.type.charAt(0).toUpperCase() + record.type.slice(1)}</span></td>
+                    <td>${record.documentNo}</td>
+                    <td class="amount">${formattedAmount}</td>
+                    <td>${record.facilitator}</td>
+                    <td>${record.createdBy}</td>
+                    <td class="actions">
+                        <button class="action-btn action-edit" data-id="${record.id}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="action-btn action-delete" data-id="${record.id}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                
+                recordsTableBody.appendChild(row);
+            });
+            
+            // Add event listeners to action buttons
+            document.querySelectorAll('.action-edit').forEach(button => {
+                button.addEventListener('click', function() {
+                    const recordId = this.getAttribute('data-id');
+                    editRecord(recordId);
+                });
+            });
+            
+            document.querySelectorAll('.action-delete').forEach(button => {
+                button.addEventListener('click', function() {
+                    const recordId = this.getAttribute('data-id');
+                    deleteRecord(recordId);
+                });
+            });
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Modal controls
+            addRecordBtn.addEventListener('click', () => {
+                document.getElementById('modalTitle').textContent = 'Add New Record';
+                recordForm.reset();
+                recordModal.style.display = 'flex';
+            });
+            
+            closeModal.addEventListener('click', () => {
+                recordModal.style.display = 'none';
+            });
+            
+            cancelRecord.addEventListener('click', () => {
+                recordModal.style.display = 'none';
+            });
+            
+            // Save record
+            saveRecord.addEventListener('click', () => {
+                if (recordForm.checkValidity()) {
+                    // In a real app, you would send this data to a server
+                    alert('Record added successfully!');
+                    recordModal.style.display = 'none';
+                    recordForm.reset();
+                    
+                    // Add the new record to the table
+                    const newRecord = {
+                        id: records.length + 1,
+                        date: document.getElementById('recordDate').value,
+                        time: document.getElementById('recordTime').value,
+                        customer: document.getElementById('recordCustomer').value,
+                        type: document.getElementById('recordType').value,
+                        documentNo: document.getElementById('documentNo').value,
+                        amount: document.getElementById('recordType').value === 'delivery' 
+                            ? null 
+                            : parseFloat(document.getElementById('recordAmount').value),
+                        facilitator: document.getElementById('recordFacilitator').value,
+                        createdBy: document.getElementById('recordCreatedBy').value
+                    };
+                    
+                    records.unshift(newRecord);
+                    renderRecords(records);
+                } else {
+                    alert('Please fill in all required fields');
+                }
+            });
+            
+            // Filter records
+            typeFilter.addEventListener('change', filterRecords);
+            searchInput.addEventListener('input', filterRecords);
+            dateFilter.addEventListener('change', filterRecords);
+            customerFilter.addEventListener('change', filterRecords);
+            
+            // Show/hide amount field based on record type
+            recordType.addEventListener('change', function() {
+                if (this.value === 'delivery') {
+                    amountField.style.display = 'none';
+                } else {
+                    amountField.style.display = 'flex';
+                }
+            });
+        }
+
+        // Filter records based on selected criteria
+        function filterRecords() {
+            const typeValue = typeFilter.value;
+            const searchValue = searchInput.value.toLowerCase();
+            const dateValue = dateFilter.value;
+            const customerValue = customerFilter.value;
+            
+            let filteredRecords = records;
+            
+            if (typeValue !== 'all') {
+                filteredRecords = filteredRecords.filter(r => r.type === typeValue);
+            }
+            
+            if (searchValue) {
+                filteredRecords = filteredRecords.filter(r => 
+                    r.customer.toLowerCase().includes(searchValue) ||
+                    r.documentNo.toLowerCase().includes(searchValue) ||
+                    r.facilitator.toLowerCase().includes(searchValue) ||
+                    r.createdBy.toLowerCase().includes(searchValue)
+                );
+            }
+            
+            if (dateValue) {
+                filteredRecords = filteredRecords.filter(r => r.date === dateValue);
+            }
+            
+            if (customerValue !== 'all') {
+                filteredRecords = filteredRecords.filter(r => r.customer === customerValue);
+            }
+            
+            renderRecords(filteredRecords);
+        }
+
+        // Edit record
+        function editRecord(id) {
+            const record = records.find(r => r.id == id);
+            if (record) {
+                document.getElementById('modalTitle').textContent = 'Edit Record';
+                document.getElementById('recordType').value = record.type;
+                document.getElementById('documentNo').value = record.documentNo;
+                document.getElementById('recordDate').value = record.date;
+                document.getElementById('recordTime').value = record.time;
+                document.getElementById('recordCustomer').value = record.customer;
+                document.getElementById('recordAmount').value = record.amount || '';
+                document.getElementById('recordFacilitator').value = record.facilitator;
+                document.getElementById('recordCreatedBy').value = record.createdBy;
+                
+                if (record.type === 'delivery') {
+                    amountField.style.display = 'none';
+                } else {
+                    amountField.style.display = 'flex';
+                }
+                
+                recordModal.style.display = 'flex';
+            }
+        }
+
+        // Delete record
+        function deleteRecord(id) {
+            if (confirm('Are you sure you want to delete this record? This action cannot be undone.')) {
+                // In a real app, you would send a delete request to the server
+                const index = records.findIndex(r => r.id == id);
+                if (index !== -1) {
+                    records.splice(index, 1);
+                    renderRecords(records);
+                    alert('Record deleted successfully!');
+                }
+            }
+        }
+    </script>
+</body>
+</html>
